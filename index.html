@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2b184d">
+  <title>Cubiq — Rubik’s Cube Solver</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <button class="brand" id="brand" aria-label="Home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span><b>CUBIQ<span class="brand-dot">.</span></b><small>Rubik’s Cube Solver</small></span></button>
+      <nav class="steps" aria-label="Solver steps">
+        <span data-step="1" class="step active"><span class="step-number">1</span><span>Start</span></span><i></i>
+        <span data-step="2" class="step"><span class="step-number">2</span><span>Enter colors</span></span><i></i>
+        <span data-step="3" class="step"><span class="step-number">3</span><span>Solve</span></span>
+      </nav>
+      <button class="ghost help-button" id="helpBtn"><span class="circle-icon">?</span> Help</button>
+    </div>
+  </header>
+  <main class="app-main">
+    <section id="homeScreen" class="screen home-screen">
+      <div class="home-content">
+        <span class="eyebrow"><span></span> 3 × 3</span>
+        <h1>Solve your Rubik’s Cube<span class="accent">.</span></h1>
+        <p class="hero-desc">Enter your cube’s colors, then follow the solution on the 3D model.</p>
+        <div class="entry-options">
+          <button class="entry-card primary-entry" id="manualStart">
+            <span class="entry-icon" aria-hidden="true">▦</span><b>Enter cube colors</b><span class="entry-arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="entry-card" id="demoBtn">
+            <span class="entry-icon" aria-hidden="true">▶</span><b>Try a sample cube</b><span class="entry-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+      <div class="hero-preview panel">
+        <div class="preview-head"><span class="view-title"><span class="live-dot"></span> 3D preview</span><span class="tag" dir="ltr">3 × 3</span></div>
+        <div class="cube-stage home-stage"><canvas id="homeCube" aria-label="Sample cube. Drag to rotate the view."></canvas></div>
+        <div class="preview-foot"><span>Drag the cube to change the view.</span><button class="ghost small" id="homeResetView" aria-label="Reset view">↻ Reset view</button></div>
+      </div>
+    </section>
+
+    <section id="editScreen" class="screen" hidden>
+      <div class="page-heading"><div><button class="back-link" data-home>← Home</button><h2>Cube colors</h2><p>Select a color, then tap a sticker.</p></div><button class="ghost" id="clearBtn">Clear</button></div>
+      <div class="edit-switch" role="group" aria-label="Editor view">
+        <button class="ghost" id="showStickers" aria-pressed="true" aria-controls="stickersPanel">Edit stickers</button>
+        <button class="ghost" id="showOverview" aria-pressed="false" aria-controls="overviewPanel">Cube overview</button>
+      </div>
+      <div class="edit-layout" data-view="stickers">
+        <div class="panel edit-panel" id="stickersPanel">
+          <div class="face-tabs" id="faceTabs"></div>
+          <div class="face-editor" dir="ltr">
+            <div class="face-grid-frame">
+              <span class="editor-edge editor-top" id="editTop"></span><span class="editor-edge editor-right" id="editRight"></span><span class="editor-edge editor-bottom" id="editBottom"></span><span class="editor-edge editor-left" id="editLeft"></span>
+              <div class="paint-grid" id="paintGrid"></div>
+            </div>
+          </div>
+          <div class="palette" id="palette" aria-label="Sticker colors"></div>
+          <div class="face-actions"><button class="ghost small" id="fillFace">Fill face</button><button class="ghost small" id="eraseMode">Erase</button><button class="ghost small" id="rotateFace">↻ Rotate face</button></div>
+          <div class="face-nav"><button class="button secondary" id="prevFace">← Previous face</button><button class="button primary" id="nextFace">Next face →</button></div>
+        </div>
+        <aside class="panel overview-panel" id="overviewPanel">
+          <div class="row-between"><div><h3>Cube overview</h3><p>Tap a face to edit it.</p></div><span class="tag" id="stickerCount">0 / 54</span></div>
+          <div class="meter overall-meter"><div id="fillBar"></div></div>
+          <div class="net-frame"><div class="cube-net" id="cubeNet"></div></div>
+          <div class="count-grid" id="colorCounts"></div>
+        </aside>
+      </div>
+      <div class="edit-footer">
+        <div id="editStatus" class="notice" role="status">Fill all 54 stickers.</div>
+        <button class="button primary solve-button" id="solveBtn"><span id="solveLabel">Find solution</span><span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <section id="solveScreen" class="screen" hidden>
+      <div class="page-heading"><div><button class="back-link" id="backEdit">← Review colors</button><h2>Solve the cube</h2><p>Repeat each turn on your own cube.</p></div><button class="ghost" id="newCube">New cube +</button></div>
+      <div class="solve-layout">
+        <div class="panel model-panel">
+          <div class="panel-head"><span class="view-title"><span class="live-dot"></span> 3D cube</span><div class="view-actions"><button class="ghost small" id="focusFace">Focus face</button><button class="ghost small" id="resetView">↻ Reset view</button></div></div>
+          <div class="cube-stage solve-stage"><canvas id="solutionCube" aria-label="Interactive 3D cube. Drag to rotate the view."></canvas>
+            <div class="model-footer"><span>Drag to rotate the view.</span><div class="zoom-actions"><button class="ghost small" id="zoomOut" aria-label="Zoom out">−</button><button class="ghost small" id="zoomIn" aria-label="Zoom in">+</button></div></div>
+          </div>
+        </div>
+        <aside class="panel solution-panel">
+          <div class="row-between"><span class="section-label">Solution progress</span><span class="tag" id="moveProgress">0 / 0</span></div>
+          <div class="meter move-meter"><div id="moveBar"></div></div>
+          <div class="move-card" id="moveCard">
+            <div class="move-top" id="moveHeader">Next move</div><div class="move-symbol" id="moveSymbol" dir="ltr"></div>
+            <div class="move-desc" id="moveDescription"></div><div class="move-hint" id="moveHint" aria-live="polite"></div>
+          </div>
+          <div class="step-controls"><button class="button secondary" id="prevMove" disabled>← Previous</button><button class="button primary" id="nextMove">Next →</button></div>
+          <div class="play-controls"><button class="ghost" id="playMoves">▶ Play</button><button class="ghost" id="restartMoves">↻ Restart</button><button class="ghost" id="openMoves">All moves</button></div>
+          <div class="speed-row">
+            <label for="playbackSpeed">Playback speed</label>
+            <input type="range" min="0" max="6" step="1" value="4" id="playbackSpeed" aria-valuetext="0.5 seconds between moves">
+            <output id="playbackLabel" for="playbackSpeed">0.5 s pause</output>
+          </div>
+        </aside>
+        <div class="panel sequence-panel" id="sequencePanel" role="group" aria-label="Solution moves" hidden>
+          <button class="ghost sequence-page" id="prevSequence" aria-label="Earlier moves" disabled>‹</button>
+          <div class="inline-moves" id="inlineMoves"></div>
+          <button class="ghost sequence-page" id="nextSequence" aria-label="Later moves" disabled>›</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <dialog id="movesDialog" aria-labelledby="movesTitle">
+    <div class="dialog-head"><h2 id="movesTitle">Move sequence</h2><button class="ghost" id="closeMoves" aria-label="Close">×</button></div>
+    <div class="move-list" id="moveList"></div>
+    <div class="dialog-actions"><button class="button secondary" id="copyMoves" aria-live="polite">Copy moves</button></div>
+  </dialog>
+  <dialog id="helpDialog" aria-labelledby="helpTitle">
+    <div class="dialog-head"><h2 id="helpTitle">How to use Cubiq</h2><button class="ghost" id="closeHelp" aria-label="Close">×</button></div>
+    <ol class="help-list">
+      <li><b>Pick a starting orientation.</b> Label the face toward you Front, then identify Up, Down, Left, Right, and Back from that starting position.</li>
+      <li><b>Look straight at each face when entering colors.</b> Use the edge labels to orient each face, then fill all 54 stickers.</li>
+      <li><b>Check the colors and find a solution.</b> Read clockwise and counterclockwise while looking straight at the turning face. A half turn plays as two quarter turns and counts as one move. Use the left and right arrow keys to step through the solution.</li>
+    </ol>
+    <button class="button primary full" id="helpDone">Done</button>
+  </dialog>
+  <dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmText"><h2 id="confirmTitle">Start over?</h2><p id="confirmText"></p><div class="dialog-actions"><button class="button secondary" id="confirmCancel">Cancel</button><button class="button primary" id="confirmOk">Confirm</button></div></dialog>
+</body>
+</html>
